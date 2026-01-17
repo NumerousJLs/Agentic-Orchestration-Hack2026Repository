@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from database.models import EvidenceItem
 from services.anthropic_client import AnthropicClient
 from services.vector_db import VectorDB
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class CorrelationAgent:
@@ -67,7 +70,7 @@ class CorrelationAgent:
             response = await self.anthropic.extract_entities(content_text)
             return response.get('entities', [])
         except Exception as e:
-            print(f"Entity extraction error: {e}")
+            logger.error(f"Entity extraction error for evidence {evidence_item.evidence_id}: {e}", exc_info=True)
             return []
     
     async def _find_correlations(

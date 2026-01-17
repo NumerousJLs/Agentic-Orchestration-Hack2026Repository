@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 
 from database.models import EvidenceItem
 from services.anthropic_client import AnthropicClient
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AnalysisAgent:
@@ -57,7 +60,7 @@ class AnalysisAgent:
             response = await self.anthropic.generate_insights(evidence_summary)
             return response.get('insights', [])
         except Exception as e:
-            print(f"Insight generation error: {e}")
+            logger.error(f"Insight generation error: {e}", exc_info=True)
             return [
                 "Multiple sources found across different platforms",
                 "Evidence suggests active online presence",

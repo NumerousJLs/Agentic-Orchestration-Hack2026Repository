@@ -94,7 +94,7 @@ class CollectionAgent:
             if items:
                 return self._save_evidence_items(investigation_id, items, db)
         except Exception as e:
-            print(f"Reddit collection error: {e}")
+            logger.warning(f"Reddit collection error, using mock data: {e}")
         
         # Fallback to mock data
         return self._save_evidence_items(
@@ -116,7 +116,7 @@ class CollectionAgent:
             if items:
                 return self._save_evidence_items(investigation_id, items, db)
         except Exception as e:
-            print(f"Twitter collection error: {e}")
+            logger.warning(f"Twitter collection error, using mock data: {e}")
         
         # Fallback to mock data
         return self._save_evidence_items(
@@ -138,7 +138,7 @@ class CollectionAgent:
             if items:
                 return self._save_evidence_items(investigation_id, items, db)
         except Exception as e:
-            print(f"News collection error: {e}")
+            logger.warning(f"News collection error, using mock data: {e}")
         
         # Fallback to mock data
         return self._save_evidence_items(
@@ -159,7 +159,7 @@ class CollectionAgent:
             if items:
                 return self._save_evidence_items(investigation_id, items, db)
         except Exception as e:
-            print(f"WHOIS collection error: {e}")
+            logger.warning(f"WHOIS collection error: {e}")
         
         return []
     
@@ -209,8 +209,8 @@ class CollectionAgent:
                 items = await source.search(target_value)
                 if items:
                     verification_items.extend(items)
-            except:
-                pass
+            except Exception as e:
+                logger.debug(f"Verification from {source_name} failed: {e}")
         
         # Save verification evidence
         if verification_items:

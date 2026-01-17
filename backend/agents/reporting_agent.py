@@ -7,6 +7,9 @@ import uuid
 
 from database.models import Investigation, EvidenceItem
 from services.anthropic_client import AnthropicClient
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class ReportingAgent:
@@ -78,7 +81,7 @@ class ReportingAgent:
             )
             return response.get('summary', 'Investigation completed successfully.')
         except Exception as e:
-            print(f"Summary generation error: {e}")
+            logger.error(f"Summary generation error: {e}", exc_info=True)
             return f"Investigation of {investigation.target_type} '{investigation.target_value}' found {evidence_count} evidence items, with {high_count} high-confidence findings."
     
     async def _generate_key_findings(self, evidence_items: List[EvidenceItem]) -> List[str]:
@@ -99,7 +102,7 @@ class ReportingAgent:
             response = await self.anthropic.generate_findings(findings_text)
             return response.get('findings', findings_text)
         except Exception as e:
-            print(f"Findings generation error: {e}")
+            logger.error(f"Findings generation error: {e}", exc_info=True)
             return findings_text
     
     def _format_evidence_items(self, items: List[EvidenceItem]) -> List[Dict]:
